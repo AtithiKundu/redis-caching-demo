@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Redis Caching Strategies Demonstration System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Redis Caching Strategies Demonstration System</h1>
+      <p>DBMS project: Flask, Redis and SQLite</p>
+    </div>
+    <div class="badges">
+      <span id="redis-status" class="badge">Cache: checking…</span>
+      <span id="db-status" class="badge">SQLite: checking…</span>
+    </div>
+  </header>
+
+  <main>
+    <div id="message" role="status" hidden></div>
+
+    <section class="panel controls">
+      <label>Caching strategy
+        <select id="strategy">
+          <option value="cache_aside">Cache-Aside</option>
+          <option value="write_through">Write-Through</option>
+          <option value="write_behind">Write-Behind</option>
+        </select>
+      </label>
+      <label>TTL (seconds)
+        <input id="ttl" type="number" min="5" max="300">
+      </label>
+      <label>Artificial database delay (ms)
+        <input id="delay" type="number" min="0" max="1000">
+      </label>
+      <button id="apply">Apply settings</button>
+      <button id="flush" class="secondary">Save now</button>
+      <button id="clear" class="secondary">Clear cache</button>
+      <button id="reset" class="danger">Reset everything</button>
+      <p id="strategy-help" class="hint"></p>
+    </section>
+
+    <section class="cards" aria-label="Statistics for the selected strategy">
+      <div class="card"><span>Cache hits</span><strong id="hits">0</strong></div>
+      <div class="card"><span>Cache misses</span><strong id="misses">0</strong></div>
+      <div class="card"><span>Hit ratio</span><strong id="ratio">0%</strong></div>
+      <div class="card"><span>Average read</span><strong id="read-ms">0 ms</strong></div>
+      <div class="card"><span>Average write</span><strong id="write-ms">0 ms</strong></div>
+      <div class="card"><span>Waiting writes</span><strong id="pending">0</strong></div>
+    </section>
+
+    <div class="grid">
+      <section class="panel">
+        <h2>Products</h2>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
+            <tbody id="products"></tbody>
+          </table>
+        </div>
+        <form id="product-form">
+          <h3 id="form-title">Add a product</h3>
+          <input id="f-name" placeholder="Name" maxlength="100" required>
+          <input id="f-category" placeholder="Category" maxlength="50">
+          <input id="f-price" type="number" placeholder="Price" min="0" step="0.01" required>
+          <input id="f-stock" type="number" placeholder="Stock" min="0" step="1" required>
+          <button type="submit">Save product</button>
+          <button type="button" id="cancel" class="secondary" hidden>Cancel</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>Activity log</h2>
+        <ol id="log"><li class="hint">Click “Read” on a product to begin.</li></ol>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Cache viewer: Redis compared with SQLite</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Product</th><th>TTL left</th><th>In Redis (price / stock)</th><th>In SQLite (price / stock)</th><th>State</th></tr></thead>
+          <tbody id="entries"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="grid even">
+      <section class="panel">
+        <h2>Hits and misses by strategy</h2>
+        <div id="hit-chart" class="chart"></div>
+      </section>
+      <section class="panel">
+        <h2>Average response time (ms)</h2>
+        <div id="time-chart" class="chart"></div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Performance comparison</h2>
+      <div class="controls">
+        <label>Operations <input id="ops" type="number" min="10" max="200" value="50"></label>
+        <label>Reads (%) <input id="read-percent" type="number" min="0" max="100" value="80"></label>
+        <button id="benchmark">Run comparison</button>
+      </div>
+      <p class="hint">Same operations for each mode, on temporary data. Timings include the artificial database delay, so this is a demonstration and not a real benchmark.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Mode</th><th>Avg read (ms)</th><th>Avg write (ms)</th><th>DB reads</th><th>DB writes</th><th>Hit ratio</th><th>Request time (ms)</th><th>Later saving (ms)</th></tr></thead>
+          <tbody id="results"><tr><td colspan="8" class="hint">No results yet.</td></tr></tbody>
+        </table>
+      </div>
+      <div id="benchmark-chart" class="chart"></div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
