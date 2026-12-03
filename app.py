@@ -3,7 +3,7 @@ import atexit
 import logging
 import math
 import sqlite3
-
+import os
 from flask import Flask, jsonify, render_template, request
 from werkzeug.exceptions import HTTPException
 
@@ -179,10 +179,10 @@ def create_app(overrides=None, start_worker=True):
 
     return app
 
-
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
     application = create_app()
-    print("Cache:", application.cache_message)
-    print(f"Open http://{config.HOST}:{config.PORT} in your browser")
-    application.run(host=config.HOST, port=config.PORT, debug=False, threaded=True)
+    port = int(os.environ.get("PORT", config.PORT))
+    print(f"Open http://0.0.0.0:{port} in your browser")
+    application.run(host="0.0.0.0", port=port, debug=False, use_reloader=False)
+
